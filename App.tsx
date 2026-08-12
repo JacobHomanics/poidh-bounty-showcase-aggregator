@@ -25,34 +25,46 @@ export default function App() {
 
   return (
     <View style={styles.root}>
-      <View style={styles.toolbar}>
-        <View style={styles.toolbarLeft}>
-          {!isDesktop && (
-            <HamburgerButton onPress={() => setMenuOpen(true)} />
-          )}
-          <View style={styles.titleGroup}>
+      <View style={[styles.toolbar, isDesktop && styles.toolbarDesktop]}>
+        {!isDesktop ? (
+          <>
+            <View style={styles.toolbarLeft}>
+              <HamburgerButton onPress={() => setMenuOpen(true)} />
+              <View style={styles.titleGroup}>
+                <Text style={styles.title}>POIDH Bounties</Text>
+                <Text style={styles.activeLabel} numberOfLines={1}>
+                  {activeEmbed.title}
+                </Text>
+              </View>
+            </View>
+
+            <Pressable
+              style={styles.openButton}
+              onPress={() => Linking.openURL(activeEmbed.uri)}
+            >
+              <Text style={styles.openButtonText}>Open ↗</Text>
+            </Pressable>
+          </>
+        ) : (
+          <>
             <Text style={styles.title}>POIDH Bounties</Text>
-            {!isDesktop && (
-              <Text style={styles.activeLabel} numberOfLines={1}>
-                {activeEmbed.title}
-              </Text>
-            )}
-          </View>
-        </View>
 
-        <Pressable
-          style={styles.openButton}
-          onPress={() => Linking.openURL(activeEmbed.uri)}
-        >
-          <Text style={styles.openButtonText}>Open ↗</Text>
-        </Pressable>
+            <EmbedTabBar
+              activeId={activeId}
+              onSelect={setActiveId}
+              compact
+              style={styles.toolbarTabs}
+            />
+
+            <Pressable
+              style={styles.openButton}
+              onPress={() => Linking.openURL(activeEmbed.uri)}
+            >
+              <Text style={styles.openButtonText}>Open ↗</Text>
+            </Pressable>
+          </>
+        )}
       </View>
-
-      {isDesktop && (
-        <View style={styles.tabsBar}>
-          <EmbedTabBar activeId={activeId} onSelect={setActiveId} />
-        </View>
-      )}
 
       <View style={styles.embedArea}>
         <EmbeddedWebsite
@@ -95,6 +107,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: '#e5e5e5',
     backgroundColor: '#fafafa',
+    ...(Platform.OS === 'web' && {
+      position: 'relative',
+      zIndex: 1,
+    }),
+  },
+  toolbarDesktop: {
+    gap: 16,
+    justifyContent: 'flex-start',
   },
   toolbarLeft: {
     flex: 1,
@@ -104,6 +124,10 @@ const styles = StyleSheet.create({
     marginRight: 12,
   },
   titleGroup: {
+    flex: 1,
+    minWidth: 0,
+  },
+  toolbarTabs: {
     flex: 1,
     minWidth: 0,
   },
@@ -129,12 +153,6 @@ const styles = StyleSheet.create({
     color: '#1761ff',
     fontWeight: '600',
     fontSize: 13,
-  },
-  tabsBar: {
-    flexGrow: 0,
-    flexShrink: 0,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e5e5e5',
   },
   embedArea: {
     flex: 1,
